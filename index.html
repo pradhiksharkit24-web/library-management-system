@@ -1,0 +1,166 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Library Management System</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="sidebar">
+        <h2>BookNest</h2>
+        <p class="side-label">MAIN MENU</p>
+        <a href="#dashboard" class="nav-link active">▦ Dashboard</a>
+        <a href="#books" class="nav-link">▤ All Books</a>
+        <a href="#add-book" class="nav-link">＋ Add Book</a>
+        <a href="#books" class="nav-link">↗ Issue / Return</a>
+
+        <div class="sidebar-bottom">
+            <p>Library Management</p>
+            <small>Manage your books easily.</small>
+        </div>
+    </div>
+
+    <main class="main-content">
+
+        <header>
+            <div>
+                <p class="welcome">WELCOME BACK!</p>
+                <h1>Library Dashboard</h1>
+                <p class="subtitle">Manage your library collection in one place.</p>
+            </div>
+            <div class="date" id="todayDate"></div>
+        </header>
+
+        <section class="stats" id="dashboard">
+
+            <div class="stat-card">
+                <div class="stat-icon purple">▤</div>
+                <p>Total Books</p>
+                <h2 id="totalBooks">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon green">✓</div>
+                <p>Available Books</p>
+                <h2 id="availableBooks">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon orange">↗</div>
+                <p>Issued Books</p>
+                <h2 id="issuedBooks">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon blue">✦</div>
+                <p>Total Authors</p>
+                <h2 id="totalAuthors">0</h2>
+            </div>
+
+        </section>
+
+        <section class="form-section" id="add-book">
+            <div class="section-heading">
+                <div>
+                    <h2>Add a New Book</h2>
+                    <p>Enter the details to add a book to your library.</p>
+                </div>
+            </div>
+
+            <form id="bookForm">
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label>Book ID</label>
+                        <input type="number" id="bookId"
+                            placeholder="Enter book ID" required min="1">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Book Title</label>
+                        <input type="text" id="bookTitle"
+                            placeholder="Enter book title" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Author Name</label>
+                        <input type="text" id="bookAuthor"
+                            placeholder="Enter author name" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Category</label>
+                        <select id="bookCategory" required>
+                            <option value="">Select category</option>
+                            <option>Technology</option>
+                            <option>Science</option>
+                            <option>Fiction</option>
+                            <option>Education</option>
+                            <option>History</option>
+                            <option>Business</option>
+                            <option>Other</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <button type="submit" class="primary-btn">
+                    + Add Book
+                </button>
+            </form>
+        </section>
+
+        <section class="books-section" id="books">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Book Collection</h2>
+                    <p>View and manage all your library books.</p>
+                </div>
+            </div>
+
+            <div class="toolbar">
+                <input type="search" id="searchInput"
+                    placeholder="Search by title, author or ID...">
+
+                <select id="filterStatus">
+                    <option value="all">All Books</option>
+                    <option value="available">Available</option>
+                    <option value="issued">Issued</option>
+                </select>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Book ID</th>
+                            <th>Book Details</th>
+                            <th>Category</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bookTable">
+                    </tbody>
+                </table>
+            </div>
+
+            <p id="emptyMessage" class="empty-message">
+                No books found. Add your first book!
+            </p>
+
+        </section>
+
+        <footer>
+            <p>© 2026 BookNest | Library Management System</p>
+        </footer>
+
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>

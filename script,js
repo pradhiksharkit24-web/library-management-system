@@ -1,0 +1,202 @@
+
+const bookForm = document.getElementById("bookForm");
+const bookTable = document.getElementById("bookTable");
+const searchInput = document.getElementById("searchInput");
+const filterStatus = document.getElementById("filterStatus");
+const emptyMessage = document.getElementById("emptyMessage");
+
+// Load saved books from browser storage
+let books = JSON.parse(localStorage.getItem("libraryBooks")) || [];
+
+function saveBooks() {
+    localStorage.setItem("libraryBooks", JSON.stringify(books));
+}
+
+// Display today's date
+document.getElementById("todayDate").textContent =
+    new Date().toLocaleDateString("en-IN", {
+        day: "numeric",
+        month: "short",
+        year: "numeric"
+    });
+
+// Add a new book
+bookForm.addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    const id = document.getElementById("bookId").value.trim();
+    const title = document.getElementById("bookTitle").value.trim();
+    const author = document.getElementById("bookAuthor").value.trim();
+    const category = document.getElementById("bookCategory").value;
+
+    if (!id || Number(id) <= 0 || !title || !author || !category) {
+        alert("Please enter valid details in all fields.");
+        return;
+    }
+
+    const existingBook = books.find(book => book.id === id);
+
+    if (existingBook) {
+        alert("This Book ID already exists!");
+        return;
+    }
+
+    const newBook = {
+        id: id,
+        title: title,
+        author: author,
+        category: category,
+        issued: false
+    };
+
+    books.push(newBook);
+
+    saveBooks();
+    displayBooks();
+    updateDashboard();
+
+    bookForm.reset();
+
+    alert("Book added successfully!");
+});
+
+// Display books
+function displayBooks() {
+    bookTable.innerHTML = "";
+
+    const searchValue = searchInput.value.toLowerCase().trim();
+    const filterValue = filterStatus.value;
+
+    const filteredBooks = books.filter(book => {
+        const matchesSearch =
+            book.id.toLowerCase().includes(searchValue) ||
+            book.title.toLowerCase().includes(searchValue) ||
+            book.author.toLowerCase().includes(searchValue);
+
+        const matchesStatus =
+            filterValue === "all" ||
+            (filterValue === "available" && !book.issued) ||
+            (filterValue === "issued" && book.issued);
+
+        return matchesSearch && matchesStatus;
+    });
+
+    filteredBooks.forEach(book => {
+        const row = document.createElement("tr");
+
+        const details = document.createElement("td");
+        const title = document.createElement("div");
+        const author = document.createElement("div");
+
+        title.className = "book-title";
+        title.textContent = book.title;
+
+        author.className = "book-author";
+        author.textContent = "By " + book.author;
+
+        details.append(title, author);
+
+        const idCell = document.createElement("td");
+        idCell.textContent = book.id;
+
+        const categoryCell = document.createElement("td");
+        categoryCell.textContent = book.category;
+
+        const statusCell = document.createElement("td");
+        const status = document.createElement("span");
+
+        status.className = "status " +
+            (book.issued ? "issued" : "available");
+
+        status.textContent = book.issued ? "Issued" : "Available";
+        statusCell.appendChild(status);
+
+        const actionCell = document.createElement("td");
+
+        const issueButton = document.createElement("button");
+        issueButton.className = "action-btn " +
+            (book.issued ? "return-btn" : "issue-btn");
+
+        issueButton.textContent = book.issued ? "Return" : "Issue";
+
+        issueButton.addEventListener("click", function() {
+            toggleBookStatus(book.id);
+        });
+
+        const deleteButton = document.createElement("button");
+        deleteButton.className = "action-btn delete-btn";
+        deleteButton.textContent = "Delete";
+
+        deleteButton.addEventListener("click", function() {
+            deleteBook(book.id);
+        });
+
+        actionCell.append(issueButton, deleteButton);
+
+        row.append(idCell, details, categoryCell, statusCell, actionCell);
+        bookTable.appendChild(row);
+    });
+
+    emptyMessage.style.display =
+        filteredBooks.length === 0 ? "block" : "none";
+}
+
+// Issue or return a book
+function toggleBookStatus(id) {
+    const book = books.find(book => book.id === id);
+
+    if (!book) return;
+
+    book.issued = !book.issued;
+
+    saveBooks();
+    displayBooks();
+    updateDashboard();
+
+    alert(book.issued
+        ? "Book issued successfully!"
+        : "Book returned successfully!");
+}
+
+// Delete a book
+function deleteBook(id) {
+    const confirmDelete = confirm(
+        "Are you sure you want to delete this book?"
+    );
+
+    if (!confirmDelete) return;
+
+    books = books.filter(book => book.id !== id);
+
+    saveBooks();
+    displayBooks();
+    updateDashboard();
+
+    alert("Book deleted successfully!");
+}
+
+// Update dashboard statistics
+function updateDashboard() {
+    const total = books.length;
+    const issued = books.filter(book => book.issued).length;
+    const available = total - issued;
+
+    const authors = new Set(
+        books.map(book => book.author.toLowerCase())
+    );
+
+    document.getElementById("totalBooks").textContent = total;
+    document.getElementById("availableBooks").textContent = available;
+    document.getElementById("issuedBooks").textContent = issued;
+    document.getElementById("totalAuthors").textContent = authors.size;
+}
+
+// Search books
+searchInput.addEventListener("input", displayBooks);
+
+// Filter books
+filterStatus.addEventListener("change", displayBooks);
+
+// Initial display
+displayBooks();
+updateDashboard();
